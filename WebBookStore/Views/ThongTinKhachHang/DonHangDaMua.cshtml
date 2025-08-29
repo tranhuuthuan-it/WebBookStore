@@ -1,0 +1,96 @@
+﻿@model IEnumerable<WebBookStore.Models.DONDATHANG>
+
+<style>
+    .order-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 10px;
+    }
+
+        .order-table th {
+            background-color: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .order-table td {
+            background-color: #ffffff;
+            padding: 12px;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .order-table tr:hover td {
+            background-color: #f1f3f5;
+        }
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-weight: bold;
+    }
+
+    .status-approved {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background-color: #fff3cd;
+        color: #856404;
+    }
+
+    .btn-details {
+        background-color: #a65e2e;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        display: inline-block;
+        transition: background-color 0.3s;
+    }
+
+        .btn-details:hover {
+            background-color: #8a4f26;
+            text-decoration: none;
+            color: white;
+        }
+</style>
+
+<h2>Danh sách đơn hàng đã mua</h2>
+<table class="order-table">
+    <thead>
+        <tr>
+            <th>Mã đơn hàng</th>
+            <th>Ngày đặt</th>
+            <th>Tình trạng</th>
+            <th>Chi tiết</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var donHang in Model)
+        {
+            <tr>
+                <td>@donHang.SoDH</td>
+                <td>@donHang.NgayDH</td>
+                <td>
+                    @if (donHang.TinhTrangGiaoHang == true)
+                    {
+                        <span class="status-badge status-approved">Đang vận chuyển</span>
+                    }
+                    else
+                    {
+                        <span class="status-badge status-pending">Chờ giao hàng</span>
+                    }
+                </td>
+                <td>
+                    <a href="@Url.Action("ChiTietDonHang", "ThongTinKhachHang", new { id = donHang.SoDH })" class="btn-details">
+                        Xem chi tiết
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

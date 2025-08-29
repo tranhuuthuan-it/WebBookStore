@@ -1,0 +1,123 @@
+﻿@model WebBookStore.Models.BinhLuanSP
+
+@{
+    ViewBag.Title = "Phản Hồi Bình Luận";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="text-center font-weight-light my-4">
+                        <i class="fas fa-comment-dots mr-2"></i>Phản Hồi Bình Luận
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-primary mb-3">Chi Tiết Bình Luận</h5>
+                            <dl class="row">
+                                <dt class="col-sm-4">Sách:</dt>
+                                <dd class="col-sm-8">@Model.SACH.TenSach</dd>
+
+                                <dt class="col-sm-4">Khách Hàng:</dt>
+                                <dd class="col-sm-8">@Model.KHACHHANG.HoTen</dd>
+
+                                <dt class="col-sm-4">Nội Dung:</dt>
+                                <dd class="col-sm-8">
+                                    <p class="text-muted">@Model.NoiDung</p>
+                                </dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary mb-3">Phản Hồi Hiện Tại</h5>
+                            <div class="border rounded p-3 mb-3">
+                                @if (string.IsNullOrEmpty(Model.PhanhoiBL))
+                                {
+                                    <p class="text-muted text-center">
+                                        <i class="fas fa-info-circle mr-2"></i>Chưa có phản hồi
+                                    </p>
+                                }
+                                else
+                                {
+                                    <blockquote class="blockquote">
+                                        <p class="mb-0">@Model.PhanhoiBL</p>
+                                    </blockquote>
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    @using (Html.BeginForm("PhanHoiBinhLuan", "Admin", FormMethod.Post, new { @class = "needs-validation", novalidate = "novalidate" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("id", Model.MaBL)
+
+                        <div class="form-group">
+                            <label for="noiDungPhanHoi" class="font-weight-bold">Nhập Phản Hồi</label>
+                            <textarea id="noiDungPhanHoi" name="noiDungPhanHoi" class="form-control" rows="5" placeholder="Nhập phản hồi của bạn..." required></textarea>
+                            <div class="invalid-feedback">Vui lòng nhập nội dung phản hồi</div>
+                        </div>
+
+                        <div class="form-group text-center mt-4">
+                            <button type="submit" class="btn btn-primary mr-2">
+                                <i class="fas fa-paper-plane mr-2"></i> Gửi Phản Hồi
+                            </button>
+                            <a href="@Url.Action("QuanLyBinhLuan", "Admin")" class="btn btn-outline-secondary">
+                                <i class="fas fa-times mr-2"></i> Hủy
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Bootstrap form validation
+        (function () {
+            'use strict';
+            window.addEventListener('load', function () {
+                var forms = document.getElementsByClassName('needs-validation');
+                var validation = Array.prototype.filter.call(forms, function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (form.checkValidity() === false) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                        }
+                        form.classList.add('was-validated');
+                    }, false);
+                });
+            }, false);
+        })();
+    </script>
+}
+
+<style>
+    .card {
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .card-header {
+        background-color: #007bff;
+        border-bottom: none;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+        .btn-primary:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+</style>

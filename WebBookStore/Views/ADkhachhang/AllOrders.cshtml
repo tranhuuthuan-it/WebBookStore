@@ -1,0 +1,92 @@
+﻿@model IEnumerable<WebBookStore.Models.DONDATHANG>
+
+@{
+    ViewBag.Title = "Tất cả đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2>Tất cả đơn hàng</h2>
+
+<form method="get" action="@Url.Action("SearchOrders", "ADKhachHang")">
+    <div class="form-group d-flex align-items-center">
+
+        <input type="text" id="searchTerm" name="searchTerm" class="form-control mr-2" placeholder="Nhập tên khách hàng" />
+        <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+    </div>
+</form>
+
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Số đơn hàng</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt hàng</th>
+            <th>Đã thanh toán</th>
+            <th>Tình trạng giao hàng</th>
+            <th>Thao tác</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@Html.DisplayFor(modelItem => item.SoDH)</td>
+                <td>@Html.DisplayFor(modelItem => item.KHACHHANG.HoTen)</td>
+                <td>@Html.DisplayFor(modelItem => item.NgayDH)</td>
+
+                <!-- Đã thanh toán: Hiển thị Thanh toán / Chưa thanh toán -->
+                <td>
+                    @if (item.DaThanhToan.HasValue)
+                    {
+                        if (item.DaThanhToan.Value)
+                        {
+                            <span>Thanh toán</span>
+                        }
+                        else
+                        {
+                            <span>Chưa thanh toán</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>Chưa xác định</span>
+                    }
+                </td>
+
+                <!-- Tình trạng giao hàng: Hiển thị Đã duyệt / Chưa duyệt -->
+                <td>
+                    @if (item.TinhTrangGiaoHang.HasValue)
+                    {
+                        if (item.TinhTrangGiaoHang.Value)
+                        {
+                            <span>Đã duyệt</span>
+                        }
+                        else
+                        {
+                            <span>Chờ duyệt</span>
+                        }
+                    }
+                    else
+                    {
+                        <span>Chưa xác định</span>
+                    }
+                </td>
+
+                <td>
+                    <a href="@Url.Action("OrderDetails", "ADKhachHang", new { id = item.SoDH })" class="btn" style="background-color: #28a745; color: white; margin-right: 5px;">
+                        Chi tiết
+                    </a>
+                    <a href="@Url.Action("UpdateOrderStatus", "ADKhachHang", new { id = item.SoDH })" class="btn" style="background-color: #dc3545; color: white;">
+                        Cập nhật
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<div>
+    @Html.ActionLink("Quay lại danh sách", "AllOrders", null, new { @class = "btn btn-secondary" })
+    <a href="@Url.Action("ExportOrdersToExcel", "Export")" class="btn btn-success">Xuất danh sách đơn hàng</a>
+</div>

@@ -1,0 +1,214 @@
+﻿@model WebBookStore.Models.OrderDetailsViewModel
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .order-details, .product-details {
+        background-color: #ffffff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .order-header, .product-header {
+        background-color: #007bff;
+        color: white;
+        padding: 10px 15px;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .order-info {
+        padding: 15px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+    }
+
+    .order-info-item {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        margin-bottom: 5px;
+    }
+
+        .order-info-item span {
+            font-weight: bold;
+            margin-right: 10px;
+            min-width: 140px;
+        }
+
+    .status-badge {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    .unpaid {
+        background-color: #dc3545;
+        color: white;
+    }
+
+    .pending {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .paid {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .approved {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .product-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+        .product-table th, .product-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .product-table th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+
+    .product-image {
+        width: 60px;
+        height: 60px;
+        object-fit: cover;
+        border-radius: 4px;
+        vertical-align: middle;
+        margin-right: 10px;
+    }
+
+    .total-row {
+        font-weight: bold;
+    }
+
+    .btn-group {
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        margin-right: 10px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    .btn-primary {
+        background-color: #007bff;
+        color: white;
+    }
+
+    .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .price {
+        color: #e74c3c;
+        font-weight: bold;
+    }
+
+    .total-price {
+        color: #2ecc71;
+        font-weight: bold;
+    }
+</style>
+
+<h2>Chi tiết đơn hàng</h2>
+
+<div class="order-details">
+    <div class="order-header">
+        Đơn hàng số: @Model.DonDatHang.SoDH
+    </div>
+    <div class="order-info">
+        <div class="order-info-item">
+            <span>Khách hàng:</span>
+            <strong>@Model.DonDatHang.KHACHHANG.HoTen</strong>
+        </div>
+        <div class="order-info-item">
+            <span>Ngày đặt hàng:</span>
+            <strong>@Model.DonDatHang.NgayDH</strong>
+        </div>
+        <div class="order-info-item">
+            <span>Trạng thái thanh toán:</span>
+            @if (Model.DonDatHang.DaThanhToan == true)
+            {
+                <span class="status-badge paid">Đã thanh toán</span>
+            }
+            else
+            {
+                <span class="status-badge unpaid">Chưa thanh toán</span>
+            }
+        </div>
+        <div class="order-info-item">
+            <span>Tình trạng giao hàng:</span>
+            @if (Model.DonDatHang.TinhTrangGiaoHang == true)
+            {
+                <span class="status-badge approved">Đã duyệt</span>
+            }
+            else
+            {
+                <span class="status-badge pending">Chờ duyệt</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="product-details">
+    <div class="product-header">
+        Chi tiết sản phẩm
+    </div>
+    <table class="product-table">
+        <thead>
+            <tr>
+                <th>Sản phẩm</th>
+                <th>Số lượng</th>
+                <th>Giá bán</th>
+                <th>Thành tiền</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                decimal totalAmount = 0;
+            }
+            @foreach (var item in Model.ChiTietDonHang)
+            {
+                totalAmount += item.ThanhTien ?? 0;
+                <tr>
+                    <td>
+                        <img src="@Url.Content("~/product_imgs/" + item.SACH.AnhBia)" class="product-image" alt="@item.SACH.TenSach" />
+                        @item.SACH.TenSach
+                    </td>
+                    <td>@item.SoLuong</td>
+                    <td class="price">@String.Format("{0:N0} đ", item.GiaBan)</td>
+                    <td class="price">@String.Format("{0:N0} đ", item.ThanhTien)</td>
+                </tr>
+            }
+            <tr class="total-row">
+                <td colspan="3" style="text-align: right;">Tổng cộng:</td>
+                <td class="total-price">@String.Format("{0:N0} đ", totalAmount)</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<div class="btn-group">
+    @Html.ActionLink("Cập nhật trạng thái", "UpdateOrderStatus", new { id = Model.DonDatHang.SoDH }, new { @class = "btn btn-primary" })
+    @Html.ActionLink("Quay lại danh sách", "AllOrders", null, new { @class = "btn btn-secondary" })
+</div>

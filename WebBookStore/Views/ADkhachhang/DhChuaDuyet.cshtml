@@ -1,0 +1,33 @@
+﻿@model IEnumerable<WebBookStore.Models.DONDATHANG>
+
+@{
+    ViewBag.Title = "Danh sách đơn hàng chưa duyệt";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<h2>Danh sách đơn hàng chưa duyệt</h2>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Mã đơn hàng</th>
+            <th>Ngày đặt</th>
+            <th>Tình trạng giao hàng</th>
+            <th>Chi tiết</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var donHang in Model)
+        {
+            <tr>
+                <td>@donHang.SoDH</td>
+                <td>@donHang.NgayDH</td>
+                <td>@(donHang.TinhTrangGiaoHang.HasValue && donHang.TinhTrangGiaoHang.Value ? "Đã duyệt" : "Chưa duyệt")</td> <!-- Kiểm tra và xử lý nullable bool -->
+                <td>
+                    <a href="@Url.Action("OrderDetails", "ADKhachHang", new { id = donHang.SoDH })" class="btn" style="background-color: #a65e2e; color: white;">
+                        Xem chi tiết
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

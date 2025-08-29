@@ -1,0 +1,111 @@
+﻿@model IEnumerable<WebBookStore.Models.DoanhThuNgayModel>
+
+@{
+    ViewBag.Title = "Doanh Thu Sản Phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .report-container {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 24px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        .table th {
+            background: #3498db;
+            color: white;
+            padding: 12px;
+            font-weight: 500;
+        }
+
+        .table td {
+            padding: 12px;
+            border: 1px solid #eee;
+        }
+
+        .table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    .total-revenue {
+        background: #2ecc71;
+        color: white;
+        padding: 16px;
+        border-radius: 6px;
+        margin-top: 24px;
+        text-align: center;
+    }
+
+        .total-revenue h4 {
+            margin: 0;
+            font-size: 1.2em;
+        }
+
+    .action-button {
+        text-align: center;
+        margin-top: 16px;
+    }
+
+    .btn-primary {
+        background: #3498db;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 4px;
+        color: white;
+        text-decoration: none;
+    }
+
+        .btn-primary:hover {
+            background: #2874a6;
+        }
+</style>
+
+<div class="report-container">
+    <h2 class="page-title">Doanh Thu Theo Ngày</h2>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Doanh Thu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Ngay.ToShortDateString()</td>
+                        <td>@item.DoanhThu.ToString("#,##0.##") VNĐ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="total-revenue">
+        <h4>Tổng doanh thu: @Model.Sum(x => x.DoanhThu).ToString("#,##0.##") VNĐ</h4>
+    </div>
+
+    <div class="action-button">
+        <a href="@Url.Action("XemDoanhThu", "DoanhThuSP")" class="btn btn-primary">Doanh Thu Theo Thời Gian</a>
+    </div>
+</div>

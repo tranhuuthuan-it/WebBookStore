@@ -1,0 +1,284 @@
+﻿@model IEnumerable<WebBookStore.Models.DoanhThuNgayModel>
+@{
+    ViewBag.Title = "Doanh Thu Sản Phẩm";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<style>
+    .report-container {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .page-title {
+        color: #2c3e50;
+        margin-bottom: 24px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .filter-form {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 20px;
+        margin-bottom: 24px;
+    }
+
+    .form-group {
+        margin-right: 15px;
+    }
+
+    .form-control {
+        border-radius: 4px;
+        border: 1px solid #ddd;
+        padding: 8px 12px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        border-radius: 4px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .chart-container {
+        background: white;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 24px;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 24px;
+        background: white;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .table th {
+        background: #3498db;
+        color: white;
+        padding: 12px;
+        font-weight: 500;
+    }
+
+    .table td {
+        padding: 12px;
+        border: 1px solid #eee;
+    }
+
+    .table tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .total-revenue {
+        background: #2ecc71;
+        color: white;
+        padding: 16px;
+        border-radius: 6px;
+        margin-top: 24px;
+        text-align: center;
+    }
+
+    .total-revenue h4 {
+        margin: 0;
+        font-size: 1.2em;
+    }
+
+    /* Print styles */
+     print {
+        .no-print {
+            display: none !important;
+        }
+        .print-only {
+            display: block !important;
+        }
+        .print-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table th,
+        .table td {
+            padding: 12px;
+            border: 1px solid #000;
+        }
+        .total-revenue {
+            border: 2px solid #000;
+            color: #000;
+            margin-top: 20px;
+        }
+    }
+    .print-only {
+        display: none;
+    }
+</style>
+
+<div class="report-container">
+    <div class="print-only print-header">
+        <h1>BÁO CÁO DOANH THU</h1>
+        @if (ViewBag.TuNgay != null && ViewBag.DenNgay != null)
+        {
+            <p>Từ ngày: @(((DateTime)ViewBag.TuNgay).ToString("dd/MM/yyyy")) - Đến ngày: @(((DateTime)ViewBag.DenNgay).ToString("dd/MM/yyyy"))</p>
+        }
+        <p>Ngày in: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+
+    <h2 class="page-title">Doanh Thu Theo Thời Gian</h2>
+
+    @using (Html.BeginForm("XemDoanhThu", "DoanhThuSP", FormMethod.Get, new { @class = "filter-form no-print" }))
+    {
+        <div class="d-flex align-items-center flex-wrap">
+            <div class="form-group">
+                <label class="mr-2">Từ ngày:</label>
+                @Html.TextBox("tuNgay", ViewBag.TuNgay as DateTime?, new { @class = "form-control", type = "date" })
+            </div>
+            <div class="form-group">
+                <label class="mr-2">Đến ngày:</label>
+                @Html.TextBox("denNgay", ViewBag.DenNgay as DateTime?, new { @class = "form-control", type = "date" })
+            </div>
+            <div class="form-group">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-filter"></i> Lọc</button>
+                <a href="@Url.Action("XemDoanhThu")" class="btn btn-secondary ml-2"><i class="fas fa-redo"></i> Reset</a>
+                <a href="@Url.Action("Index")" class="btn btn-success ml-2"><i class="fas fa-list"></i> Tất Cả Doanh Thu</a>
+                <button type="button" class="btn btn-info ml-2" onclick="window.print()"><i class="fas fa-print"></i> In Báo Cáo</button>
+            </div>
+        </div>
+    }
+
+    <div class="chart-container no-print">
+        <canvas id="doanhThuChart"></canvas>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Ngày</th>
+                    <th>Doanh Thu</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Ngay.ToShortDateString()</td>
+                        <td>@item.DoanhThu.ToString("#,##0.##") VNĐ</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="total-revenue">
+        <h4>Tổng doanh thu: @Model.Sum(x => x.DoanhThu).ToString("#,##0.##") VNĐ</h4>
+    </div>
+
+    <button id="toggleChart" class="btn btn-info mt-3 no-print">Ẩn/Hiện Biểu Đồ</button>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var ctx = document.getElementById('doanhThuChart').getContext('2d');
+            var data = @Html.Raw(Json.Encode(Model.Select(x => new {
+                ngay = x.Ngay.ToString("dd/MM/yyyy"),
+                doanhThu = x.DoanhThu
+            })));
+
+            var chart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(x => x.ngay),
+                    datasets: [{
+                        label: 'Doanh Thu (VNĐ)',
+                        data: data.map(x => x.doanhThu),
+                        borderColor: '#3498db',
+                        backgroundColor: 'rgba(52, 152, 219, 0.1)',
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#3498db'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Biểu Đồ Doanh Thu Theo Ngày',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            },
+                            color: '#2c3e50'
+                        },
+                        legend: {
+                            position: 'top',
+                            labels: {
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Doanh thu: ' + new Intl.NumberFormat('vi-VN', {
+                                        style: 'currency',
+                                        currency: 'VND'
+                                    }).format(context.raw);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN', {
+                                        style: 'currency',
+                                        currency: 'VND',
+                                        maximumFractionDigits: 0
+                                    }).format(value);
+                                }
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                color: 'rgba(0,0,0,0.1)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            document.getElementById('toggleChart').addEventListener('click', function () {
+                var chartContainer = document.getElementById('doanhThuChart').parentElement;
+                chartContainer.style.display = chartContainer.style.display === 'none' ? 'block' : 'none';
+            });
+        });
+    </script>
+}

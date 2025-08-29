@@ -1,0 +1,69 @@
+﻿@model WebBookStore.Models.CHUDE
+
+@{
+    ViewBag.Title = "Ẩn Chủ Đề";
+    Layout = "~/Views/Shared/_LayoutAdmin.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-lg border-0 rounded-lg">
+                <div class="card-header">
+                    <h3 class="text-center font-weight-light my-4">Xác nhận Ẩn Chủ Đề</h3>
+                </div>
+                <div class="card-body">
+                    <p>Bạn có chắc chắn muốn ẩn chủ đề này?</p>
+                    <ul>
+                        <li><strong>Mã Chủ Đề:</strong> @Model.MaCD</li>
+                        <li><strong>Tên Chủ Đề:</strong> @Model.TenChuDe</li>
+                    </ul>
+                    <div class="text-center mt-4">
+                        @using (Html.BeginForm("AnChuDeConfirmed", "ADNXB", new { id = Model.MaCD }, FormMethod.Post))
+                        {
+                            <button type="submit" class="btn btn-danger">Xác nhận</button>
+                            <a href="@Url.Action("QLChuDe", "ADNXB")" class="btn btn-secondary">Hủy</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border: none;
+        transition: all 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+    .card-header {
+        background-color: var(--primary-color);
+        color: var(--light-color);
+        border-bottom: none;
+    }
+
+    .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+    }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+            border-color: #bd2130;
+        }
+
+    .btn-secondary {
+        background-color: var(--secondary-color);
+        border-color: var(--secondary-color);
+    }
+
+        .btn-secondary:hover {
+            background-color: #e65100;
+            border-color: #e65100;
+        }
+</style>
